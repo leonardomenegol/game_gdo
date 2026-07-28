@@ -98,7 +98,7 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)', paddingBottom: 70 }}>
       {/* Header */}
       <div style={{
-        position: 'sticky', top: 0, zIndex: 50,
+        position: 'relative', zIndex: 50,
         background: 'var(--color-surface)',
         padding: '12px 16px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
