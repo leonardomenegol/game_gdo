@@ -43,18 +43,18 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
   const [levelUpPhase, setLevelUpPhase] = useState(null);
   const [avatarLevelUp, setAvatarLevelUp] = useState(false);
 
-  const prevLevelRef = useRef(null);
+  const prevPhaseRef = useRef(null);
 
-  // Detect level-up
+  // Detect phase-up (evolution)
   useEffect(() => {
-    if (prevLevelRef.current !== null && level > prevLevelRef.current) {
+    if (prevPhaseRef.current !== null && phase?.name !== prevPhaseRef.current) {
       setLevelUpPhase(phase);
       setShowLevelUp(true);
       setAvatarLevelUp(true);
       setTimeout(() => setAvatarLevelUp(false), 1000);
     }
-    prevLevelRef.current = level;
-  }, [level]);
+    prevPhaseRef.current = phase?.name ?? null;
+  }, [phase?.name]);
 
   const tab = location.pathname === '/atividades' ? 'atividades'
     : location.pathname === '/bancadas' ? 'bancadas'

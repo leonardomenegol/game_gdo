@@ -1,48 +1,40 @@
 import { useMemo } from 'react';
 
-// XP per action
 const XP_VIDEO = 10;
 const XP_ATIVIDADE = 20;
 
-// Level thresholds: [minLevel, maxLevel, name, minXP, maxXP]
+// Phases defined by total XP thresholds.
+// Rough content volume: ~50 videos (500 XP) + atividades.
+// Filhote:  0   – 99   XP  (~0-10 videos)
+// Jovem:    100 – 249  XP  (~10-25 videos)
+// Adulto:   250 – 499  XP  (~25-50 videos)
+// Campeão:  500 – 799  XP  (~50-80 videos/atividades)
+// Lendário: 800+        XP
 const PHASES = [
-  { name: 'Filhote',  minLevel: 1,  maxLevel: 5,  minXP: 0,    maxXP: 50   },
-  { name: 'Jovem',    minLevel: 6,  maxLevel: 15, minXP: 50,   maxXP: 150  },
-  { name: 'Adulto',   minLevel: 16, maxLevel: 30, minXP: 150,  maxXP: 300  },
-  { name: 'Campeão',  minLevel: 31, maxLevel: 50, minXP: 300,  maxXP: 500  },
-  { name: 'Lendário', minLevel: 51, maxLevel: 99, minXP: 500,  maxXP: 990  },
+  { name: 'Filhote',  minXP: 0,   maxXP: 99  },
+  { name: 'Jovem',    minXP: 100, maxXP: 249 },
+  { name: 'Adulto',   minXP: 250, maxXP: 499 },
+  { name: 'Campeão',  minXP: 500, maxXP: 799 },
+  { name: 'Lendário', minXP: 800, maxXP: Infinity },
 ];
 
-export function getLevel(xp) {
-  // Each level requires 10 XP
-  return Math.max(1, Math.floor(xp / 10) + 1);
-}
-
-export function getPhase(level) {
-  return PHASES.find(p => level >= p.minLevel && level <= p.maxLevel) || PHASES[PHASES.length - 1];
-}
-
-export function getXPForNextLevel(level) {
-  return level * 10;
+export function getPhase(xp) {
+  return PHASES.find(p => xp >= p.minXP && xp <= p.maxXP) || PHASES[PHASES.length - 1];
 }
 
 export function useXP(progress) {
   return useMemo(() => {
-    if (!progress || !progress.length) {
-      return { xp: 0, level: 1, phase: PHASES[0], xpInLevel: 0, xpNeeded: 10, pct: 0 };
-    }
-
-    const totalXP = progress.reduce((sum, p) => {
+    const totalXP = (progress || []).reduce((sum, p) => {
       return sum + (p.section === 'atividade' ? XP_ATIVIDADE : XP_VIDEO);
     }, 0);
 
-    const level = getLevel(totalXP);
-    const phase = getPhase(level);
-    const xpForThisLevel = (level - 1) * 10;
-    const xpInLevel = totalXP - xpForThisLevel;
-    const xpNeeded = 10;
-    const pct = Math.min(100, Math.round((xpInLevel / xpNeeded) * 100));
+    const phase = getPhase(totalXP);
+    const xpInPhase = totalXP - phase.minXP;
+    const xpNeeded = phase.maxXP === Infinity ? 200 : phase.maxXP - phase.minXP;
+    const pct = Math.min(100, Math.round((xpInPhase / xpNeeded) * 100));
+    // level = display number inside the phase (1-based)
+    const level = Math.floor(xpInPhase / 10) + 1;
 
-    return { xp: totalXP, level, phase, xpInLevel, xpNeeded, pct };
+    return { xp: totalXP, level, phase, xpInLevel: xpInPhase % 10, xpNeeded: 10, pct };
   }, [progress]);
 }
