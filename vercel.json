@@ -4,6 +4,7 @@
   "installCommand": "npm install",
   "framework": null,
   "rewrites": [
+    { "source": "/api/reflections/:p1/:p2/:p3/:p4", "destination": "/api/reflections/[...params]" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
