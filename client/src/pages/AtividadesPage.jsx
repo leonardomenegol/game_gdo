@@ -58,6 +58,35 @@ function formatTime(seconds) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function LeituraSection({ title, color, children }) {
+  return (
+    <div style={{
+      background: 'var(--color-surface)',
+      padding: '16px',
+      boxShadow: `0 -4px 0 0 ${color}, 4px 0 0 0 ${color}, 0 4px 0 0 ${color}, -4px 0 0 0 ${color}`,
+      display: 'flex', flexDirection: 'column', gap: 12,
+    }}>
+      <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color, marginBottom: 4 }}>{title}</div>
+      {children}
+    </div>
+  );
+}
+
+function LeituraField({ label, value, onChange, minHeight = 60, placeholder = '' }) {
+  const ta = {
+    width: '100%', minHeight, background: 'var(--color-surface2)',
+    border: '4px solid var(--color-border)', color: 'var(--color-text)',
+    fontFamily: 'var(--font-pixel)', fontSize: '8px', padding: '10px',
+    resize: 'vertical', outline: 'none', lineHeight: 1.8,
+  };
+  return (
+    <div>
+      {label && <label style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color: 'var(--color-muted)', display: 'block', marginBottom: 6, lineHeight: 1.8 }}>{label}</label>}
+      <textarea value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} style={ta} />
+    </div>
+  );
+}
+
 export default function AtividadesPage({ userId, onComplete }) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('construcao');
@@ -69,11 +98,22 @@ export default function AtividadesPage({ userId, onComplete }) {
   const [showConstrucaoSuccess, setShowConstrucaoSuccess] = useState(false);
   const timerRef = useRef(null);
 
-  const [motionText, setMotionText] = useState('');
-  const [leituraFields, setLeituraFields] = useState({
-    argsProp: '', argsOpp: '', clashs: '', strong: '', explain: '', refute: '',
+  const [leitura, setLeitura] = useState({
+    infoslide: '', mocao: '',
+    intro: '', resolve: '', importance: '',
+    modelagem: '',
+    arg1_flag: '', arg1_quem: '', arg1_pq: '', arg1_mat: '', arg1_afetado: '', arg1_como: '',
+    arg2_flag: '', arg2_quem: '', arg2_pq: '', arg2_mat: '', arg2_afetado: '', arg2_como: '',
+    arg3_flag: '', arg3_quem: '', arg3_pq: '', arg3_mat: '', arg3_afetado: '', arg3_como: '',
+    arg4_flag: '', arg4_quem: '', arg4_pq: '', arg4_mat: '', arg4_afetado: '', arg4_como: '',
+    metricas: '', clashs: '', pq_importa: '', pq_superior: '',
+    notas: '',
   });
   const [showLeituraSuccess, setShowLeituraSuccess] = useState(false);
+
+  function setL(key, val) {
+    setLeitura(prev => ({ ...prev, [key]: val }));
+  }
 
   useEffect(() => {
     if (timerPhase === 'sideA' || timerPhase === 'sideB') {
@@ -118,7 +158,7 @@ export default function AtividadesPage({ userId, onComplete }) {
     setShowLeituraSuccess(true);
   }
 
-  const leituraFilled = motionText.trim() && Object.values(leituraFields).some(v => v.trim());
+  const leituraFilled = leitura.mocao.trim() || leitura.arg1_flag.trim() || leitura.notas.trim();
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)', paddingBottom: 70 }}>
@@ -246,36 +286,80 @@ export default function AtividadesPage({ userId, onComplete }) {
         )}
 
         {activeTab === 'leitura' && (
-          <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '10px', color: 'var(--color-secondary)', lineHeight: 1.8 }}>
               🔍 LEITURA DE MOÇÃO
             </div>
-            <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color: 'var(--color-muted)', lineHeight: 2 }}>
-              Destrinchem a moção ao máximo: argumentos, clashs, casos fortes/fracos, como explicar e refutar.
-            </div>
 
-            <div>
-              <label style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color: 'var(--color-accent)', display: 'block', marginBottom: 8 }}>📌 MOÇÃO ANALISADA:</label>
-              <textarea value={motionText} onChange={e => setMotionText(e.target.value)} placeholder="Escreva a moção aqui..."
-                style={{ width: '100%', minHeight: 60, background: 'var(--color-surface2)', border: '4px solid var(--color-accent)', color: 'var(--color-text)', fontFamily: 'var(--font-pixel)', fontSize: '8px', padding: '10px', resize: 'vertical', outline: 'none', lineHeight: 1.8 }} />
-            </div>
+            {/* Cabeçalho */}
+            <LeituraSection title="📋 CABEÇALHO" color="var(--color-accent)">
+              <LeituraField label="Infoslide:" value={leitura.infoslide} onChange={v => setL('infoslide', v)} minHeight={60} />
+              <LeituraField label="Moção:" value={leitura.mocao} onChange={v => setL('mocao', v)} minHeight={50} />
+            </LeituraSection>
 
-            {[
-              { key: 'argsProp', label: '⚔️ ARGUMENTOS DA PROPOSIÇÃO:', color: 'var(--color-primary)' },
-              { key: 'argsOpp', label: '🛡️ ARGUMENTOS DA OPOSIÇÃO:', color: 'var(--color-danger)' },
-              { key: 'clashs', label: '💥 CLASHS DIRETOS:', color: 'var(--color-secondary)' },
-              { key: 'strong', label: '💪 CASO MAIS FORTE / MAIS FRACO:', color: 'var(--color-accent)' },
-              { key: 'explain', label: '💬 COMO EXPLICARIA OS ARGUMENTOS:', color: 'var(--color-muted)' },
-              { key: 'refute', label: '🗡️ COMO REFUTARIA CADA LADO:', color: 'var(--color-danger)' },
-            ].map(({ key, label, color }) => (
-              <div key={key}>
-                <label style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color, display: 'block', marginBottom: 8, lineHeight: 1.8 }}>{label}</label>
-                <textarea value={leituraFields[key]}
-                  onChange={e => setLeituraFields(prev => ({ ...prev, [key]: e.target.value }))}
-                  style={{ width: '100%', minHeight: 70, background: 'var(--color-surface2)', border: `4px solid ${color}`, color: 'var(--color-text)', fontFamily: 'var(--font-pixel)', fontSize: '8px', padding: '10px', resize: 'vertical', outline: 'none', lineHeight: 1.8 }}
-                />
-              </div>
-            ))}
+            {/* Introdução */}
+            <LeituraSection title="📖 INTRODUÇÃO" color="var(--color-primary)">
+              <LeituraField label="O que buscamos resolver:" value={leitura.intro} onChange={v => setL('intro', v)} />
+              <LeituraField label="Por que isso é importante / O que isso faz com o debate:" value={leitura.resolve} onChange={v => setL('resolve', v)} />
+            </LeituraSection>
+
+            {/* Modelagem */}
+            <LeituraSection title="⚙️ MODELAGEM" color="var(--color-secondary)">
+              <LeituraField label="Modelo de política / Contrafactual:" value={leitura.modelagem} onChange={v => setL('modelagem', v)} />
+            </LeituraSection>
+
+            {/* Argumento 1 */}
+            <LeituraSection title="⚔️ ARGUMENTO 1" color="#4a90d9">
+              <LeituraField label="(i) Flagging:" value={leitura.arg1_flag} onChange={v => setL('arg1_flag', v)} minHeight={40} />
+              <LeituraField label="(ii) Quem produz esse impacto?" value={leitura.arg1_quem} onChange={v => setL('arg1_quem', v)} minHeight={40} />
+              <LeituraField label="(ii) Por que produz esse impacto?" value={leitura.arg1_pq} onChange={v => setL('arg1_pq', v)} />
+              <LeituraField label="(iii) Como esses impactos se parecem? (materialização)" value={leitura.arg1_mat} onChange={v => setL('arg1_mat', v)} />
+              <LeituraField label="(iii) Quem é afetado pelos impactos?" value={leitura.arg1_afetado} onChange={v => setL('arg1_afetado', v)} minHeight={40} />
+              <LeituraField label="(iii) Como esse grupo é afetado?" value={leitura.arg1_como} onChange={v => setL('arg1_como', v)} />
+            </LeituraSection>
+
+            {/* Argumento 2 */}
+            <LeituraSection title="⚔️ ARGUMENTO 2" color="#4a90d9">
+              <LeituraField label="(i) Flagging:" value={leitura.arg2_flag} onChange={v => setL('arg2_flag', v)} minHeight={40} />
+              <LeituraField label="(ii) Quem produz esse impacto?" value={leitura.arg2_quem} onChange={v => setL('arg2_quem', v)} minHeight={40} />
+              <LeituraField label="(ii) Por que produz esse impacto?" value={leitura.arg2_pq} onChange={v => setL('arg2_pq', v)} />
+              <LeituraField label="(iii) Como esses impactos se parecem? (materialização)" value={leitura.arg2_mat} onChange={v => setL('arg2_mat', v)} />
+              <LeituraField label="(iii) Quem é afetado pelos impactos?" value={leitura.arg2_afetado} onChange={v => setL('arg2_afetado', v)} minHeight={40} />
+              <LeituraField label="(iii) Como esse grupo é afetado?" value={leitura.arg2_como} onChange={v => setL('arg2_como', v)} />
+            </LeituraSection>
+
+            {/* Argumento 3 */}
+            <LeituraSection title="🛡️ ARGUMENTO 3" color="#9b59b6">
+              <LeituraField label="(i) Flagging:" value={leitura.arg3_flag} onChange={v => setL('arg3_flag', v)} minHeight={40} />
+              <LeituraField label="(ii) Quem produz esse impacto?" value={leitura.arg3_quem} onChange={v => setL('arg3_quem', v)} minHeight={40} />
+              <LeituraField label="(ii) Por que produz esse impacto?" value={leitura.arg3_pq} onChange={v => setL('arg3_pq', v)} />
+              <LeituraField label="(iii) Como esses impactos se parecem? (materialização)" value={leitura.arg3_mat} onChange={v => setL('arg3_mat', v)} />
+              <LeituraField label="(iii) Quem é afetado pelos impactos?" value={leitura.arg3_afetado} onChange={v => setL('arg3_afetado', v)} minHeight={40} />
+              <LeituraField label="(iii) Como esse grupo é afetado?" value={leitura.arg3_como} onChange={v => setL('arg3_como', v)} />
+            </LeituraSection>
+
+            {/* Argumento 4 */}
+            <LeituraSection title="🛡️ ARGUMENTO 4" color="#9b59b6">
+              <LeituraField label="(i) Flagging:" value={leitura.arg4_flag} onChange={v => setL('arg4_flag', v)} minHeight={40} />
+              <LeituraField label="(ii) Quem produz esse impacto?" value={leitura.arg4_quem} onChange={v => setL('arg4_quem', v)} minHeight={40} />
+              <LeituraField label="(ii) Por que produz esse impacto?" value={leitura.arg4_pq} onChange={v => setL('arg4_pq', v)} />
+              <LeituraField label="(iii) Como esses impactos se parecem? (materialização)" value={leitura.arg4_mat} onChange={v => setL('arg4_mat', v)} />
+              <LeituraField label="(iii) Quem é afetado pelos impactos?" value={leitura.arg4_afetado} onChange={v => setL('arg4_afetado', v)} minHeight={40} />
+              <LeituraField label="(iii) Como esse grupo é afetado?" value={leitura.arg4_como} onChange={v => setL('arg4_como', v)} />
+            </LeituraSection>
+
+            {/* Sopesamento */}
+            <LeituraSection title="⚖️ MÉTRICAS E SOPESAMENTO" color="var(--color-secondary)">
+              <LeituraField label="Métricas:" value={leitura.metricas} onChange={v => setL('metricas', v)} />
+              <LeituraField label="Clashs:" value={leitura.clashs} onChange={v => setL('clashs', v)} />
+              <LeituraField label="Por que isso é o que mais importa:" value={leitura.pq_importa} onChange={v => setL('pq_importa', v)} />
+              <LeituraField label="Por que o meu lado é superior:" value={leitura.pq_superior} onChange={v => setL('pq_superior', v)} />
+            </LeituraSection>
+
+            {/* Notas */}
+            <LeituraSection title="📝 ANOTAÇÕES GERAIS" color="var(--color-muted)">
+              <LeituraField label="" value={leitura.notas} onChange={v => setL('notas', v)} minHeight={80} placeholder="Qualquer outra observação..." />
+            </LeituraSection>
 
             <PixelButton onClick={completeLeitura} disabled={!leituraFilled} style={{ width: '100%' }}>
               🔥 CONCLUIR E GANHAR OFENSIVA
