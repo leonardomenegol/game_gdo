@@ -14,7 +14,12 @@
       "Bash(node *)",
       "Bash(npm run *)",
       "Bash(npx vite *)",
-      "Bash(python3 *)"
+      "Bash(python3 *)",
+      "Bash(winget install *)",
+      "Bash(scoop install *)",
+      "Bash(git push *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
     ]
   }
 }
