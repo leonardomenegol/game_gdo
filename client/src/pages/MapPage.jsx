@@ -153,9 +153,10 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
   const prevPhaseRef = useRef(null);
   const mapCompleteShownRef = useRef(false);
 
-  // Detect map complete (all nucleos with videos finished)
+  // Detect map complete (only nucleo videos, not bancadas)
   useEffect(() => {
     if (mapCompleteShownRef.current) return;
+    if (progress.length === 0) return; // aguarda carregar
     const total = NUCLEOS.reduce((s, n) => s + n.videos.length, 0);
     if (total === 0) return;
     const done = NUCLEOS.reduce((s, n) => s + getNucleoCompletedCount('nucleo', String(n.id)), 0);
