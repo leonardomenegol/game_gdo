@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(file *)",
+      "Bash(npm install *)",
+      "Bash(npm create *)",
+      "Bash(node index.js)",
+      "Bash(curl -s http://localhost:3001/api/users/999)",
+      "Bash(curl -s http://localhost:3001/api/users/1)",
+      "Bash(curl *)",
+      "Bash(pkill -f \"node index.js\")",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(node -e ' *)",
+      "Bash(node *)",
+      "Bash(npm run *)",
+      "Bash(npx vite *)",
+      "Bash(python3 *)"
+    ]
+  }
+}

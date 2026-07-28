@@ -1,0 +1,28 @@
+import { useState, useEffect, useCallback } from 'react';
+import { api } from '../api/client';
+
+export function useProgress(userId) {
+  const [progress, setProgress] = useState([]);
+
+  const fetch = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const data = await api.getProgress(userId);
+      setProgress(data);
+    } catch {}
+  }, [userId]);
+
+  useEffect(() => { fetch(); }, [fetch]);
+
+  function isVideoComplete(section, sectionId, videoId) {
+    return progress.some(
+      p => p.section === section && p.section_id === sectionId && p.video_id === videoId
+    );
+  }
+
+  function getNucleoCompletedCount(section, sectionId) {
+    return progress.filter(p => p.section === section && p.section_id === sectionId).length;
+  }
+
+  return { progress, isVideoComplete, getNucleoCompletedCount, refetch: fetch };
+}
