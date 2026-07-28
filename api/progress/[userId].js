@@ -1,18 +1,16 @@
-import { getDb, initSchema } from '../_db.js';
+import { getDb } from '../_db.js';
 
 export default async function handler(req, res) {
   const db = getDb();
-  await initSchema(db);
-
   const { userId } = req.query;
 
   if (req.method === 'GET') {
     try {
       const r = await db.execute({ sql: 'SELECT section, section_id, video_id FROM progress WHERE user_id = ?', args: [userId] });
       return res.json(r.rows.map(row => ({
-        section: row.section ?? row[1],
-        section_id: row.section_id ?? row[2],
-        video_id: row.video_id ?? row[3],
+        section: row.section ?? row[0],
+        section_id: row.section_id ?? row[1],
+        video_id: row.video_id ?? row[2],
       })));
     } catch (e) {
       console.error('progress GET error:', e);

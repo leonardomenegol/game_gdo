@@ -1,46 +1,37 @@
-import { getDb, initSchema } from '../_db.js';
+import { getDb } from '../_db.js';
 
 export default async function handler(req, res) {
   const db = getDb();
-  await initSchema(db);
-
   const { method } = req;
   const id = req.query.id;
 
-  // DELETE /api/users/[id]
   if (method === 'DELETE' && id) {
-    await db.execute({ sql: 'DELETE FROM reflections WHERE user_id = ?', args: [id] });
-    await db.execute({ sql: 'DELETE FROM progress WHERE user_id = ?', args: [id] });
-    await db.execute({ sql: 'DELETE FROM streaks WHERE user_id = ?', args: [id] });
-    await db.execute({ sql: 'DELETE FROM users WHERE id = ?', args: [id] });
-    return res.json({ ok: true });
+    try {
+      await db.execute({ sql: 'DELETE FROM reflections WHERE user_id = ?', args: [id] });
+      await db.execute({ sql: 'DELETE FROM progress WHERE user_id = ?', args: [id] });
+      await db.execute({ sql: 'DELETE FROM streaks WHERE user_id = ?', args: [id] });
+      await db.execute({ sql: 'DELETE FROM users WHERE id = ?', args: [id] });
+      return res.json({ ok: true });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
   }
 
-  // GET /api/users/[id]
   if (method === 'GET' && id) {
-    const result = await db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [id] });
-    if (!result.rows.length) return res.status(404).json({ error: 'Usuário não encontrado' });
-    return res.json(rowToObj(result.rows[0], result.columns));
-  }
-
-  // POST /api/users
-  if (method === 'POST') {
-    const { name, animal } = req.body;
-    if (!name || !animal) return res.status(400).json({ error: 'name e animal são obrigatórios' });
-    const valid = ['dragão', 'leão', 'lobo', 'águia'];
-    if (!valid.includes(animal)) return res.status(400).json({ error: 'Animal inválido' });
-
-    const r = await db.execute({ sql: 'INSERT INTO users (name, animal) VALUES (?, ?)', args: [name, animal] });
-    const userId = Number(r.lastInsertRowid);
-    await db.execute({ sql: 'INSERT INTO streaks (user_id) VALUES (?)', args: [userId] });
-    return res.json({ id: userId, name, animal });
+    try {
+      const r = await db.execute({ sql: 'SELECT id, name, animal, created_at FROM users WHERE id = ?', args: [id] });
+      if (!r.rows.length) return res.status(404).json({ error: 'Usuário não encontrado' });
+      const row = r.rows[0];
+      return res.json({
+        id: row.id ?? row[0],
+        name: row.name ?? row[1],
+        animal: row.animal ?? row[2],
+        created_at: row.created_at ?? row[3],
+      });
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
   }
 
   res.status(405).json({ error: 'Method not allowed' });
-}
-
-function rowToObj(row, columns) {
-  const obj = {};
-  columns.forEach((col, i) => { obj[col.name ?? col] = row[i]; });
-  return obj;
 }

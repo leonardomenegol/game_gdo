@@ -1,10 +1,9 @@
-import { getDb, initSchema } from '../_db.js';
+import { getDb } from '../_db.js';
 
 export default async function handler(req, res) {
   const db = getDb();
-  await initSchema(db);
 
-  // POST /api/reflections (no params) — salvar reflexão
+  // POST /api/reflections — salvar reflexão
   if (req.method === 'POST') {
     const { userId, section, sectionId, videoId, shouldDo, shouldNot } = req.body;
     if (!userId || !section || !sectionId || !videoId)
