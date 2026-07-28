@@ -12,20 +12,6 @@ import PixelButton from '../components/PixelButton';
 import '../styles/map.css';
 import '../styles/animations.css';
 
-import { useState, useRef, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { NUCLEOS } from '../config/nucleos';
-import { useProgress } from '../hooks/useProgress';
-import { useXP } from '../hooks/useXP';
-import NucleoNode from '../components/NucleoNode';
-import MapPath from '../components/MapPath';
-import AnimalAvatar from '../components/AnimalAvatar';
-import StreakBadge from '../components/StreakBadge';
-import PixelModal from '../components/PixelModal';
-import PixelButton from '../components/PixelButton';
-import '../styles/map.css';
-import '../styles/animations.css';
-
 const CONFETTI_COLORS = ['#ffd900', '#58cc02', '#4a90d9', '#ff6347', '#da70d6', '#ff8c00'];
 const CONFETTI_COUNT = 24;
 
@@ -47,7 +33,6 @@ function MapCompleteModal({ isOpen, user, animal, streakCount, phase, level, xp,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: 24,
     }}>
-      {/* confetti layer */}
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
         {pieces.map(p => (
           <div
@@ -76,32 +61,20 @@ function MapCompleteModal({ isOpen, user, animal, streakCount, phase, level, xp,
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center',
       }}>
         <span className="trophy-bounce" style={{ fontSize: 48 }}>🏆</span>
-
         <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '12px', color: '#ffd900', lineHeight: 1.8 }}>
           MAPA COMPLETO!
         </div>
-
-        <AnimalAvatar
-          animal={animal}
-          size={80}
-          streakCount={streakCount}
-          phase={phase}
-          levelUp
-        />
-
+        <AnimalAvatar animal={animal} size={80} streakCount={streakCount} phase={phase} levelUp />
         <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color: 'var(--color-text)', lineHeight: 2 }}>
           Parabéns, <span style={{ color: '#ffd900' }}>{user?.name}</span>!<br />
           Você completou todos os<br />núcleos do mapa! 🎉
         </div>
-
         <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color: 'var(--color-muted)', lineHeight: 2 }}>
           {phase?.name} · Nv.{level} · ⭐ {xp} XP
         </div>
-
         <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color: 'var(--color-primary)', lineHeight: 2 }}>
           Seu animal está orgulhoso de você! 💚
         </div>
-
         <button
           onClick={onClose}
           style={{
@@ -119,6 +92,7 @@ function MapCompleteModal({ isOpen, user, animal, streakCount, phase, level, xp,
     </div>
   );
 }
+
 const NODE_POSITIONS = [
   { x: 180, y: 40 },
   { x: 290, y: 110 },
@@ -153,7 +127,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
   const prevPhaseRef = useRef(null);
   const mapCompleteShownRef = useRef(false);
 
-  // Detect map complete (only nucleo videos, not bancadas)
   useEffect(() => {
     if (!loaded) return;
     if (mapCompleteShownRef.current) return;
@@ -166,7 +139,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
     }
   }, [progress, loaded]);
 
-  // Detect phase-up (evolution)
   useEffect(() => {
     if (prevPhaseRef.current !== null && phase?.name !== prevPhaseRef.current) {
       setLevelUpPhase(phase);
@@ -217,7 +189,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)', paddingBottom: 70 }}>
-      {/* Header */}
       <div style={{
         position: 'relative', zIndex: 50,
         background: 'var(--color-surface)',
@@ -265,7 +236,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
         </div>
       </div>
 
-      {/* Settings Modal */}
       <PixelModal isOpen={showSettings} title="⚙️ CONFIGURAÇÕES" onClose={() => setShowSettings(false)}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color: 'var(--color-muted)', lineHeight: 1.8 }}>
@@ -285,7 +255,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
         </div>
       </PixelModal>
 
-      {/* Confirm Reset Modal */}
       <PixelModal
         isOpen={showConfirmReset}
         title="⚠️ TEM CERTEZA?"
@@ -307,7 +276,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
         </div>
       </PixelModal>
 
-      {/* Level-up Modal */}
       <PixelModal
         isOpen={showLevelUp}
         title="🌟 LEVEL UP!"
@@ -315,14 +283,9 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
         confirmText="INCRÍVEL! →"
       >
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          <AnimalAvatar
-            animal={user?.animal}
-            size={72}
-            streakCount={streakCount}
-            levelUp
-          />
+          <AnimalAvatar animal={user?.animal} size={72} streakCount={streakCount} levelUp />
           <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color: 'var(--color-secondary)', lineHeight: 2 }}>
-            Seu animal evoluiu para<br />
+            Você evoluiu de nível!<br />
             <span style={{ fontSize: '11px', color: phaseColor }}>
               {levelUpPhase?.name ?? phase?.name}!
             </span>
@@ -333,10 +296,8 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
         </div>
       </PixelModal>
 
-      {/* Logo fixo na lateral esquerda */}
       <img src="/logo-transparent.png" alt="GDO" className="map-logo-side" />
 
-      {/* Map */}
       <div style={{ overflowX: 'auto' }}>
         <div style={{ position: 'relative', width: mapWidth, minHeight: mapHeight, margin: '0 auto' }}>
           <MapPath nodes={nodeData} />
@@ -345,10 +306,7 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
             const status = nodeData[i].status;
             const completed = getNucleoCompletedCount('nucleo', String(nucleo.id));
             return (
-              <div
-                key={nucleo.id}
-                style={{ position: 'absolute', left: pos.x, top: pos.y }}
-              >
+              <div key={nucleo.id} style={{ position: 'absolute', left: pos.x, top: pos.y }}>
                 <NucleoNode
                   nucleo={nucleo}
                   status={status}
@@ -362,7 +320,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
         </div>
       </div>
 
-      {/* Map Complete Modal */}
       <MapCompleteModal
         isOpen={showMapComplete}
         user={user}
@@ -374,7 +331,6 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
         onClose={() => setShowMapComplete(false)}
       />
 
-      {/* Tab bar */}
       <div className="tab-bar">
         <button className={`tab-bar__item ${tab === 'mapa' ? 'tab-bar__item--active' : ''}`} onClick={() => navigate('/')}>
           <span className="tab-bar__icon">🗺️</span>MAPA
