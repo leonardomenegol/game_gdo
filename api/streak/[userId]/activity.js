@@ -8,12 +8,6 @@ function dateDiffDays(dateA, dateB) {
   return Math.round((new Date(dateB) - new Date(dateA)) / (1000 * 60 * 60 * 24));
 }
 
-function rowToObj(row, columns) {
-  const obj = {};
-  columns.forEach((col, i) => { obj[col.name ?? col] = row[i]; });
-  return obj;
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -21,35 +15,39 @@ export default async function handler(req, res) {
   await initSchema(db);
 
   const { userId } = req.query;
-  const r = await db.execute({ sql: 'SELECT * FROM streaks WHERE user_id = ?', args: [userId] });
-  if (!r.rows.length) return res.status(404).json({ error: 'Streak não encontrado' });
 
-  const streak = rowToObj(r.rows[0], r.columns);
-  const today = getToday();
-  const last = streak.last_activity_date;
+  try {
+    const r = await db.execute({ sql: 'SELECT * FROM streaks WHERE user_id = ?', args: [userId] });
+    if (!r.rows.length) return res.status(404).json({ error: 'Streak não encontrado' });
 
-  let newStreak = streak.current_streak;
+    const row = r.rows[0];
+    const current_streak = row.current_streak ?? row[2] ?? 0;
+    const longest_streak = row.longest_streak ?? row[3] ?? 0;
+    const last_activity_date = row.last_activity_date ?? row[4] ?? null;
 
-  if (!last) {
-    newStreak = 1;
-  } else if (last === today) {
-    return res.json({
-      current_streak: streak.current_streak,
-      longest_streak: streak.longest_streak,
-      last_activity_date: last,
-      changed: false,
+    const today = getToday();
+
+    let newStreak = current_streak;
+
+    if (!last_activity_date) {
+      newStreak = 1;
+    } else if (last_activity_date === today) {
+      return res.json({ current_streak, longest_streak, last_activity_date, changed: false });
+    } else {
+      const diff = dateDiffDays(last_activity_date, today);
+      newStreak = diff === 1 ? current_streak + 1 : 1;
+    }
+
+    const newLongest = Math.max(longest_streak, newStreak);
+
+    await db.execute({
+      sql: 'UPDATE streaks SET current_streak = ?, longest_streak = ?, last_activity_date = ? WHERE user_id = ?',
+      args: [newStreak, newLongest, today, userId],
     });
-  } else {
-    const diff = dateDiffDays(last, today);
-    newStreak = diff === 1 ? streak.current_streak + 1 : 1;
+
+    return res.json({ current_streak: newStreak, longest_streak: newLongest, last_activity_date: today, changed: true });
+  } catch (e) {
+    console.error('streak activity error:', e);
+    return res.status(500).json({ error: e.message });
   }
-
-  const newLongest = Math.max(streak.longest_streak, newStreak);
-
-  await db.execute({
-    sql: 'UPDATE streaks SET current_streak = ?, longest_streak = ?, last_activity_date = ? WHERE user_id = ?',
-    args: [newStreak, newLongest, today, userId],
-  });
-
-  return res.json({ current_streak: newStreak, longest_streak: newLongest, last_activity_date: today, changed: true });
 }
