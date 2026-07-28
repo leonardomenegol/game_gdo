@@ -47,7 +47,7 @@ export default function WelcomePage({ onStart }) {
           fontFamily: 'var(--font-pixel)', fontSize: '8px',
           color: 'var(--color-muted)', marginTop: '4px',
         }}>
-          Treinamento Pixel Art
+          Programa de Treinamento
         </div>
       </div>
 
