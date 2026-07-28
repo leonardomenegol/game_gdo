@@ -3,7 +3,7 @@ import { getDb } from '../_db.js';
 export default async function handler(req, res) {
   const db = getDb();
 
-  // POST /api/reflections — salvar reflexão
+  // POST — salvar reflexão
   if (req.method === 'POST') {
     const { userId, section, sectionId, videoId, shouldDo, shouldNot } = req.body;
     if (!userId || !section || !sectionId || !videoId)
@@ -25,17 +25,23 @@ export default async function handler(req, res) {
     }
   }
 
-  // GET /api/reflections/[userId]/[section]/[sectionId]/[videoId]
+  // GET — buscar reflexão via query params: ?userId=&section=&sectionId=&videoId=
   if (req.method === 'GET') {
-    const { params } = req.query;
-    if (!params || params.length < 4)
+    const { params, userId, section, sectionId, videoId } = req.query;
+
+    // path-based: /api/reflections/[userId]/[section]/[sectionId]/[videoId]
+    const uid   = (params && params[0]) || userId;
+    const sec   = (params && params[1]) || section;
+    const secId = (params && params[2]) || sectionId;
+    const vidId = (params && params[3]) || videoId;
+
+    if (!uid || !sec || !secId || !vidId)
       return res.status(400).json({ error: 'Parâmetros insuficientes' });
 
-    const [userId, section, sectionId, videoId] = params;
     try {
       const r = await db.execute({
         sql: 'SELECT should_do, should_not FROM reflections WHERE user_id = ? AND section = ? AND section_id = ? AND video_id = ?',
-        args: [userId, section, sectionId, videoId],
+        args: [uid, sec, secId, vidId],
       });
       if (!r.rows.length) return res.json(null);
       const row = r.rows[0];

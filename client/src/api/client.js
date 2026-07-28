@@ -24,7 +24,7 @@ export const api = {
     req('POST', '/progress', { userId, section, sectionId, videoId }),
 
   getReflection: (userId, section, sectionId, videoId) =>
-    req('GET', `/reflections/${userId}/${section}/${sectionId}/${videoId}`),
+    req('GET', `/reflections?userId=${userId}&section=${section}&sectionId=${encodeURIComponent(sectionId)}&videoId=${encodeURIComponent(videoId)}`),
   saveReflection: (userId, section, sectionId, videoId, shouldDo, shouldNot) =>
     req('POST', '/reflections', { userId, section, sectionId, videoId, shouldDo, shouldNot }),
 };
