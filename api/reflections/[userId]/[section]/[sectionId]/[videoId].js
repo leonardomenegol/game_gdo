@@ -1,4 +1,4 @@
-import { getDb, initSchema } from '../../_db.js';
+import { getDb, initSchema } from '../../../_db.js';
 
 function rowToObj(row, columns) {
   const obj = {};
