@@ -203,7 +203,7 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
           <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color: 'var(--color-secondary)', lineHeight: 2 }}>
             Seu animal evoluiu para<br />
             <span style={{ fontSize: '11px', color: phaseColor }}>
-              {levelUpPhase?.name}!
+              {levelUpPhase?.name ?? phase?.name}!
             </span>
           </div>
           <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color: 'var(--color-muted)', lineHeight: 2 }}>
