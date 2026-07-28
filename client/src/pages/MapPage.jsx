@@ -139,7 +139,7 @@ const NODE_SIZE = 72;
 export default function MapPage({ userId, user, happyAnimal, streak, justUpdated, onReset }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { progress, getNucleoCompletedCount } = useProgress(userId);
+  const { progress, loaded, getNucleoCompletedCount } = useProgress(userId);
   const { xp, level, phase, xpInLevel, xpNeeded, pct } = useXP(progress);
 
   const [showSettings, setShowSettings] = useState(false);
@@ -155,8 +155,8 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
 
   // Detect map complete (only nucleo videos, not bancadas)
   useEffect(() => {
+    if (!loaded) return;
     if (mapCompleteShownRef.current) return;
-    if (progress.length === 0) return; // aguarda carregar
     const total = NUCLEOS.reduce((s, n) => s + n.videos.length, 0);
     if (total === 0) return;
     const done = NUCLEOS.reduce((s, n) => s + getNucleoCompletedCount('nucleo', String(n.id)), 0);
@@ -164,7 +164,7 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
       mapCompleteShownRef.current = true;
       setShowMapComplete(true);
     }
-  }, [progress]);
+  }, [progress, loaded]);
 
   // Detect phase-up (evolution)
   useEffect(() => {
