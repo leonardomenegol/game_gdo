@@ -3,19 +3,16 @@ import { useMemo } from 'react';
 const XP_VIDEO = 10;
 const XP_ATIVIDADE = 20;
 
-// Phases defined by total XP thresholds.
-// Rough content volume: ~50 videos (500 XP) + atividades.
-// Filhote:  0   – 99   XP  (~0-10 videos)
-// Jovem:    100 – 249  XP  (~10-25 videos)
-// Adulto:   250 – 499  XP  (~25-50 videos)
-// Campeão:  500 – 799  XP  (~50-80 videos/atividades)
-// Lendário: 800+        XP
+// 5 vídeos = 50 XP → Jovem
+// 15 vídeos = 150 XP → Adulto
+// 30 vídeos = 300 XP → Campeão
+// 60 vídeos = 600 XP → Lendário
 const PHASES = [
-  { name: 'Filhote',  minXP: 0,   maxXP: 99  },
-  { name: 'Jovem',    minXP: 100, maxXP: 249 },
-  { name: 'Adulto',   minXP: 250, maxXP: 499 },
-  { name: 'Campeão',  minXP: 500, maxXP: 799 },
-  { name: 'Lendário', minXP: 800, maxXP: Infinity },
+  { name: 'Filhote',  minXP: 0,   maxXP: 49  },
+  { name: 'Jovem',    minXP: 50,  maxXP: 149 },
+  { name: 'Adulto',   minXP: 150, maxXP: 299 },
+  { name: 'Campeão',  minXP: 300, maxXP: 599 },
+  { name: 'Lendário', minXP: 600, maxXP: Infinity },
 ];
 
 export function getPhase(xp) {
