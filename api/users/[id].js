@@ -1,4 +1,4 @@
-import { getDb, initSchema } from './_db.js';
+import { getDb, initSchema } from '../_db.js';
 
 export default async function handler(req, res) {
   const db = getDb();
