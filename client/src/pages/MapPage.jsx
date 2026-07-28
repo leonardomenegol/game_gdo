@@ -12,7 +12,113 @@ import PixelButton from '../components/PixelButton';
 import '../styles/map.css';
 import '../styles/animations.css';
 
-// Layout positions for 12 nodes in a winding S-curve
+import { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { NUCLEOS } from '../config/nucleos';
+import { useProgress } from '../hooks/useProgress';
+import { useXP } from '../hooks/useXP';
+import NucleoNode from '../components/NucleoNode';
+import MapPath from '../components/MapPath';
+import AnimalAvatar from '../components/AnimalAvatar';
+import StreakBadge from '../components/StreakBadge';
+import PixelModal from '../components/PixelModal';
+import PixelButton from '../components/PixelButton';
+import '../styles/map.css';
+import '../styles/animations.css';
+
+const CONFETTI_COLORS = ['#ffd900', '#58cc02', '#4a90d9', '#ff6347', '#da70d6', '#ff8c00'];
+const CONFETTI_COUNT = 24;
+
+function MapCompleteModal({ isOpen, user, animal, streakCount, phase, level, xp, onClose }) {
+  const pieces = Array.from({ length: CONFETTI_COUNT }, (_, i) => ({
+    id: i,
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    left: `${Math.floor((i / CONFETTI_COUNT) * 100)}%`,
+    delay: `${(i * 0.05).toFixed(2)}s`,
+    size: i % 3 === 0 ? 10 : i % 3 === 1 ? 6 : 8,
+  }));
+
+  if (!isOpen) return null;
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 200,
+      background: 'rgba(0,0,0,0.85)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: 24,
+    }}>
+      {/* confetti layer */}
+      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        {pieces.map(p => (
+          <div
+            key={p.id}
+            className="confetti-piece"
+            style={{
+              left: p.left,
+              top: 0,
+              width: p.size,
+              height: p.size,
+              background: p.color,
+              animationDelay: p.delay,
+              animationDuration: `${1.2 + (p.id % 5) * 0.15}s`,
+              animationIterationCount: 'infinite',
+            }}
+          />
+        ))}
+      </div>
+
+      <div style={{
+        position: 'relative', zIndex: 1,
+        background: 'var(--color-surface)',
+        padding: '32px 24px',
+        maxWidth: 360, width: '100%',
+        boxShadow: '0 -6px 0 0 #ffd900, 6px 0 0 0 #ffd900, 0 6px 0 0 #ffd900, -6px 0 0 0 #ffd900',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center',
+      }}>
+        <span className="trophy-bounce" style={{ fontSize: 48 }}>🏆</span>
+
+        <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '12px', color: '#ffd900', lineHeight: 1.8 }}>
+          MAPA COMPLETO!
+        </div>
+
+        <AnimalAvatar
+          animal={animal}
+          size={80}
+          streakCount={streakCount}
+          phase={phase}
+          levelUp
+        />
+
+        <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '8px', color: 'var(--color-text)', lineHeight: 2 }}>
+          Parabéns, <span style={{ color: '#ffd900' }}>{user?.name}</span>!<br />
+          Você completou todos os<br />núcleos do mapa! 🎉
+        </div>
+
+        <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color: 'var(--color-muted)', lineHeight: 2 }}>
+          {phase?.name} · Nv.{level} · ⭐ {xp} XP
+        </div>
+
+        <div style={{ fontFamily: 'var(--font-pixel)', fontSize: '7px', color: 'var(--color-primary)', lineHeight: 2 }}>
+          Seu animal está orgulhoso de você! 💚
+        </div>
+
+        <button
+          onClick={onClose}
+          style={{
+            marginTop: 8,
+            fontFamily: 'var(--font-pixel)', fontSize: '9px',
+            background: '#ffd900', color: '#000',
+            border: 'none', cursor: 'pointer',
+            padding: '12px 24px',
+            boxShadow: '0 -4px 0 0 #b8a000, 4px 0 0 0 #b8a000, 0 4px 0 0 #b8a000, -4px 0 0 0 #b8a000',
+          }}
+        >
+          INCRÍVEL! ⚔️
+        </button>
+      </div>
+    </div>
+  );
+}
 const NODE_POSITIONS = [
   { x: 180, y: 40 },
   { x: 290, y: 110 },
@@ -42,8 +148,22 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
   const [showLevelUp, setShowLevelUp] = useState(false);
   const [levelUpPhase, setLevelUpPhase] = useState(null);
   const [avatarLevelUp, setAvatarLevelUp] = useState(false);
+  const [showMapComplete, setShowMapComplete] = useState(false);
 
   const prevPhaseRef = useRef(null);
+  const mapCompleteShownRef = useRef(false);
+
+  // Detect map complete (all nucleos with videos finished)
+  useEffect(() => {
+    if (mapCompleteShownRef.current) return;
+    const total = NUCLEOS.reduce((s, n) => s + n.videos.length, 0);
+    if (total === 0) return;
+    const done = NUCLEOS.reduce((s, n) => s + getNucleoCompletedCount('nucleo', String(n.id)), 0);
+    if (done >= total) {
+      mapCompleteShownRef.current = true;
+      setShowMapComplete(true);
+    }
+  }, [progress]);
 
   // Detect phase-up (evolution)
   useEffect(() => {
@@ -240,6 +360,18 @@ export default function MapPage({ userId, user, happyAnimal, streak, justUpdated
           })}
         </div>
       </div>
+
+      {/* Map Complete Modal */}
+      <MapCompleteModal
+        isOpen={showMapComplete}
+        user={user}
+        animal={user?.animal}
+        streakCount={streakCount}
+        phase={phase}
+        level={level}
+        xp={xp}
+        onClose={() => setShowMapComplete(false)}
+      />
 
       {/* Tab bar */}
       <div className="tab-bar">
