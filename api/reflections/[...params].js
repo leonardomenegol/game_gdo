@@ -1,12 +1,19 @@
-import { getDb, initSchema } from '../../../_db.js';
+import { getDb, initSchema } from '../_db.js';
 
+// Handles GET /api/reflections/[userId]/[section]/[sectionId]/[videoId]
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+
+  const { params } = req.query;
+  if (!params || params.length < 4) {
+    return res.status(400).json({ error: 'Parâmetros insuficientes' });
+  }
+
+  const [userId, section, sectionId, videoId] = params;
 
   const db = getDb();
   await initSchema(db);
 
-  const { userId, section, sectionId, videoId } = req.query;
   try {
     const r = await db.execute({
       sql: 'SELECT * FROM reflections WHERE user_id = ? AND section = ? AND section_id = ? AND video_id = ?',
@@ -15,12 +22,8 @@ export default async function handler(req, res) {
     if (!r.rows.length) return res.json(null);
     const row = r.rows[0];
     return res.json({
-      user_id: row[0] ?? row.user_id,
-      section: row[1] ?? row.section,
-      section_id: row[2] ?? row.section_id,
-      video_id: row[3] ?? row.video_id,
-      should_do: row[4] ?? row.should_do ?? '',
-      should_not: row[5] ?? row.should_not ?? '',
+      should_do: row.should_do ?? row[5] ?? '',
+      should_not: row.should_not ?? row[6] ?? '',
     });
   } catch (e) {
     console.error('reflections GET error:', e);
