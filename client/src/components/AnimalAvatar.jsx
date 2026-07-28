@@ -6,6 +6,7 @@ const ANIMAL_LABELS = {
   'leão': 'Leão',
   'lobo': 'Lobo',
   'águia': 'Águia',
+  'pig': 'Pig',
 };
 
 export default function AnimalAvatar({

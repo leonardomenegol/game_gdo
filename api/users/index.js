@@ -8,7 +8,7 @@ export default async function handler(req, res) {
 
   const { name, animal } = req.body;
   if (!name || !animal) return res.status(400).json({ error: 'name e animal são obrigatórios' });
-  const valid = ['dragão', 'leão', 'lobo', 'águia'];
+  const valid = ['dragão', 'leão', 'lobo', 'águia', 'pig'];
   if (!valid.includes(animal)) return res.status(400).json({ error: 'Animal inválido' });
 
   const r = await db.execute({ sql: 'INSERT INTO users (name, animal) VALUES (?, ?)', args: [name, animal] });

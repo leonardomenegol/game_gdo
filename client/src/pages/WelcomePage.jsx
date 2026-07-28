@@ -10,11 +10,16 @@ const ANIMALS = [
   { id: 'águia', label: 'Águia', emoji: '🦅', desc: 'Perspicaz e livre' },
 ];
 
+const PIG_ANIMAL = { id: 'pig', label: 'Pig', emoji: '🐷', desc: '...' };
+
 export default function WelcomePage({ onStart }) {
   const [step, setStep] = useState('name');
   const [name, setName] = useState('');
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const isPig = name.trim().toLowerCase() === 'pig';
+  const visibleAnimals = isPig ? [...ANIMALS, PIG_ANIMAL] : ANIMALS;
 
   async function handleStart() {
     if (!selected || !name.trim()) return;
@@ -107,7 +112,7 @@ export default function WelcomePage({ onStart }) {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
-              {ANIMALS.map(a => (
+              {visibleAnimals.map(a => (
                 <button
                   key={a.id}
                   onClick={() => setSelected(a.id)}
